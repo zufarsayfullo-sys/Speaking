@@ -1,0 +1,117 @@
+
+<!DOCTYPE html><html lang="en"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>Intermediate Speaking Exam Platform</title>    <style>        :root {            --primary: #6366f1;            --accent: #f43f5e;            --bg-dark: #0f172a;        }
+        body {            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;            margin: 0;            padding: 0;            background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)),                         url('https://images.unsplash.com/photo-1434031211128-095490e7e7bb?auto=format&fit=crop&q=80&w=2070');            background-size: cover;            background-attachment: fixed;            color: white;            min-height: 100vh;            display: flex;            flex-direction: column;            align-items: center;            overflow-x: hidden;        }
+        /* Floating Phrases */        .clue {            position: absolute;            background: rgba(255, 255, 255, 0.08);            padding: 10px 18px;            border-radius: 20px;            font-size: 0.85rem;            color: #cbd5e1;            pointer-events: none;            animation: float 12s infinite ease-in-out;            border: 1px solid rgba(255,255,255,0.1);            z-index: 0;            white-space: nowrap;        }
+        @keyframes float {            0%, 100% { transform: translate(0, 0) rotate(0deg); }            33% { transform: translate(15px, -25px) rotate(3deg); }            66% { transform: translate(-10px, 15px) rotate(-3deg); }        }
+        header { margin: 30px 0; text-align: center; z-index: 1; }
+        .container {            width: 90%;            max-width: 800px;            background: rgba(30, 41, 59, 0.95);            backdrop-filter: blur(15px);            padding: 40px;            border-radius: 24px;            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);            z-index: 10;            text-align: center;            border: 1px solid rgba(255,255,255,0.1);        }
+        input[type="text"] {            padding: 15px;            width: 80%;            border-radius: 8px;            border: 1px solid var(--primary);            background: rgba(255,255,255,0.1);            color: white;            font-size: 1.1rem;            margin-bottom: 20px;            outline: none;        }
+        .grid {            display: grid;            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));            gap: 15px;            margin-top: 20px;        }
+        .card-btn {            background: rgba(99, 102, 241, 0.1);            border: 1px solid var(--primary);            color: white;            padding: 18px;            border-radius: 12px;            cursor: pointer;            transition: all 0.3s;        }
+        .card-btn:hover { background: var(--primary); transform: scale(1.05); }
+        .hidden { display: none; }                #timer {            font-size: 4rem;            font-weight: 800;            color: var(--accent);            margin: 10px 0;        }
+        .mic-wave {            width: 70px;            height: 70px;            background: var(--accent);            border-radius: 50%;            margin: 15px auto;            display: none;            align-items: center;            justify-content: center;            animation: pulse 1.5s infinite;        }
+        @keyframes pulse {            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }            70% { box-shadow: 0 0 0 20px rgba(244, 63, 94, 0); }            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }        }
+        .btn-main {            background: #10b981;            color: white;            border: none;            padding: 15px 35px;            border-radius: 10px;            font-size: 1.2rem;            font-weight: bold;            cursor: pointer;            margin: 10px;        }
+        .btn-start { background: var(--primary); }
+        .warning-box {
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid var(--accent);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            color: #fda4af;
+            font-weight: bold;
+        }
+    </style></head><body>
+    <div class="clue" style="top: 15%; left: 5%;">"To be honest..."</div>    <div class="clue" style="top: 10%; right: 10%;">"From my perspective"</div>    <div class="clue" style="bottom: 20%; left: 10%;">"In addition to that"</div>    <div class="clue" style="bottom: 10%; right: 5%;">"Essentially..."</div>    <div class="clue" style="top: 40%; left: 2%;">"Significant"</div>    <div class="clue" style="top: 60%; right: 3%;">"Pros and Cons"</div>
+    <header>        <h1>Intermediate Speaking Exam</h1>    </header>
+    <div class="container" id="name-screen">        <h2>Welcome</h2>        <p>Please enter your full name to start the exam:</p>        <input type="text" id="user-name" placeholder="Full Name" autocomplete="off">        <br>        <button class="btn-main" onclick="showMenu()">Continue to Cards</button>    </div>
+    <div class="container hidden" id="menu-screen">        <h2>Select Your Card</h2>        <div class="grid" id="card-grid"></div>    </div>
+    <div class="container hidden" id="exam-screen">        <h2 id="card-display-title">Card</h2>        <h3 id="part-indicator" style="color: #94a3b8;">Part 1</h3>                <div id="question-box">            <p id="question-text" style="font-size: 1.6rem; margin-bottom: 30px; line-height: 1.4;">Waiting...</p>            <div id="timer-ui" class="hidden">                <div class="mic-wave" id="mic-animation">🎙️</div>                <div id="timer">30</div>            </div>                        <button id="start-q-btn" class="btn-main btn-start" onclick="startQuestionTimer()">Start Recording</button>            <button id="next-btn" class="btn-main hidden" onclick="prepareNextQuestion()">Next Question</button>        </div>    </div>
+    <div class="container hidden" id="result-screen">        <h2 id="final-status">Uploading...</h2>
+        <div class="warning-box" id="warning-area">
+            ⚠️ WARNING: DO NOT CLOSE THIS PAGE YET.<br>
+            Your audio is being sent to the teacher. This may take a moment.
+        </div>
+        <p id="done-message">Processing your results.</p>
+        <br>
+        <button onclick="location.reload()" style="background:none; border:none; color:gray; cursor:pointer; text-decoration: underline;">Take another test</button>    </div>
+    <script>
+        const cards = {            'A': { topic: 'Happiness & Patience', questions: ["Are you a happy person?", "When do you feel unhappy?", "What makes you happy?", "Are you introvert or extravert?", "Are kids patient nowadays?", "Should parents buy their kids whatever they want?", "Do parents need to teach their children to be patient?", "How do you manage to resist your temptation?"] },            'B': { topic: 'Business', questions: ["Are you interested in doing business?", "Is it easy to set up a business in Uzbekistan?", "Do you have any business people in your family?", "What successful companies do you know?", "If you wanted to set up a business, what would you start?", "What are the challenges of starting a business?", "How can you advertise your products or service?", "If you needed some financial support, how would you attract some investors?"] },            'C': { topic: 'Competition', questions: ["Do you like competitions?", "Have you ever taken part in a competition?", "Which is more important: competition or cooperation?", "Do you like competitive sports?", "What competitive sports do you know?", "Should children do competitive sports at school?", "What are the advantages of competitive sports?", "What are the disadvantages of competitive sports?"] },            'D': { topic: 'Jobs & Tech', questions: ["What do you do in your free time?", "Have you ever participated in any sport competitions?", "Do you like travelling across your country?", "Do you prefer to spend time indoors or outdoors?", "Describe your dream job.", "What job will be popular in the future?", "Explain a profession that is getting popular in your country now.", "How will technology help people do business more successfully?"] },            'E': { topic: 'Crime & Safety', questions: ["Is it safe to live in your city?", "What types of crimes do you know?", "Is the nightlife dangerous in your city?", "Have you ever witnessed any type of crime?", "What would you do to decrease crime if you were a police officer?", "Why do you think crime rates are higher in cities?", "What is cybercrime?", "Would you help a person if they were being attacked?"] },            'F': { topic: 'Films & Games', questions: ["Do you watch films?", "Do you prefer watching movies at home or in the cinema?", "What is your favorite film? Why?", "Who is your favorite actor or actress?", "Do you play video games?", "What kind of video games do you like playing?", "Do you think video games can be educational?", "Do you like playing video games alone or with friends?"] },            'G': { topic: 'Technology', questions: ["How do you use technology every day?", "Does technology make life easier or harder?", "What is your favorite gadget or device?", "How do you use technology to talk to friends?", "Do people depend too much on technology?", "What are the most important inventions?", "What are some bad things about modern technology?", "How do you think technology will change in the future?"] },            'H': { topic: 'Weather & Nature', questions: ["What is your favorite type of weather?", "What is your favorite season of the year?", "How does the weather affect your mood?", "Do you think your country has good weather?", "How do you feel about climate change?", "Have you ever experienced extreme weather?", "What kind of natural landscapes do you like most?", "How can people help protect the environment?"] },            'I': { topic: 'Food & Challenges', questions: ["What is your favorite traditional dish?", "How does food bring people together?", "Who usually cooks dinner in your culture?", "Do you enjoy trying food from different countries?", "What is a challenge you have recently faced?", "How do you usually overcome challenges?", "Are challenges important for growth?", "Can facing challenges make you stronger?"] },            'J': { topic: 'Media & Security', questions: ["What is your favorite film genre?", "Do you prefer watching movies at home or at the cinema?", "How has Netflix changed the way you watch films?", "What are some classic films everyone should watch?", "How do you use technology in your daily life?", "What are the advantages of using smart devices?", "Can you imagine your life without technology?", "How do you stay safe online?"] }        };
+        
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymSyhzgnVgeV7x33yrTLNsfLJywDTY8G5Wv9IGWGAwcjxDZzymszYi3BacTIvCrjI/exec";
+
+        let userName = "";        let currentCardID = "";        let currentCard = null;        let currentIdx = 0;        let timerVal = 30;        let timerInterval;        let mediaRecorder;        let audioChunks = [];
+
+        function showMenu() {            userName = document.getElementById('user-name').value.trim();            if (!userName) { alert("Please enter your name."); return; }
+            document.getElementById('name-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            const grid = document.getElementById('card-grid');
+            grid.innerHTML = "";
+            Object.keys(cards).forEach(key => {
+                const btn = document.createElement('button');
+                btn.className = 'card-btn';
+                btn.innerHTML = `<strong>CARD ${key}</strong><br><small>${cards[key].topic}</small>`;
+                btn.onclick = () => startExam(key);
+                grid.appendChild(btn);
+            });
+        }
+        async function startExam(key) {            currentCardID = key;            currentCard = cards[key];            currentIdx = 0;
+            try {                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = autoUpload;
+                mediaRecorder.start();
+                document.getElementById('menu-screen').classList.add('hidden');
+                document.getElementById('exam-screen').classList.remove('hidden');
+                document.getElementById('card-display-title').innerText = `Card ${key}: ${currentCard.topic}`;
+                prepareQuestion();
+            } catch (err) { alert("Microphone access denied."); }
+        }
+        function prepareQuestion() {            if (currentIdx >= currentCard.questions.length) { finishExam(); return; }
+            document.getElementById('part-indicator').innerText = currentIdx < 4 ? "Part 1" : "Part 2";
+            document.getElementById('question-text').innerText = currentCard.questions[currentIdx];
+            document.getElementById('timer-ui').classList.add('hidden');
+            document.getElementById('mic-animation').style.display = 'none';
+            document.getElementById('start-q-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+        function startQuestionTimer() {            document.getElementById('start-q-btn').classList.add('hidden');
+            document.getElementById('timer-ui').classList.remove('hidden');
+            document.getElementById('mic-animation').style.display = 'flex';
+            document.getElementById('next-btn').classList.remove('hidden');
+            timerVal = 30;
+            document.getElementById('timer').innerText = timerVal;
+            timerInterval = setInterval(() => {
+                timerVal--;
+                document.getElementById('timer').innerText = timerVal;
+                if (timerVal <= 0) prepareNextQuestion();
+            }, 1000);
+        }
+        function prepareNextQuestion() { clearInterval(timerInterval); currentIdx++; prepareQuestion(); }
+        function finishExam() { mediaRecorder.stop(); document.getElementById('exam-screen').classList.add('hidden'); document.getElementById('result-screen').classList.remove('hidden'); }
+
+        async function autoUpload() {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.readAsDataURL(blob);
+            reader.onloadend = async () => {
+                const base64 = reader.result.split(',')[1];
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        body: JSON.stringify({ audio: base64, name: userName + " (Card " + currentCardID + ")" })
+                    });
+                    document.getElementById('final-status').innerText = "Exam Sent Successfully!";
+                    document.getElementById('done-message').innerText = `Well done, ${userName}! Your test has been received.`;
+                    document.getElementById('warning-area').style.display = "none";
+                } catch (e) {
+                    document.getElementById('final-status').innerText = "Upload Failed";
+                    document.getElementById('done-message').innerText = "There was an error sending your exam. Please try again.";
+                    document.getElementById('warning-area').innerText = "❌ ERROR: Submission failed. Check your internet connection.";
+                }
+            };
+        }
+    </script></body></html>
