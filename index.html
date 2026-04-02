@@ -1,52 +1,570 @@
-
-<!DOCTYPE html><html lang="en"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>Intermediate Speaking Exam Platform</title>    <style>        :root {            --primary: #6366f1;            --accent: #f43f5e;            --bg-dark: #0f172a;        }
-        body {            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;            margin: 0;            padding: 0;            background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)),                         url('https://images.unsplash.com/photo-1434031211128-095490e7e7bb?auto=format&fit=crop&q=80&w=2070');            background-size: cover;            background-attachment: fixed;            color: white;            min-height: 100vh;            display: flex;            flex-direction: column;            align-items: center;            overflow-x: hidden;        }
-        /* Floating Phrases */        .clue {            position: absolute;            background: rgba(255, 255, 255, 0.08);            padding: 10px 18px;            border-radius: 20px;            font-size: 0.85rem;            color: #cbd5e1;            pointer-events: none;            animation: float 12s infinite ease-in-out;            border: 1px solid rgba(255,255,255,0.1);            z-index: 0;            white-space: nowrap;        }
-        @keyframes float {            0%, 100% { transform: translate(0, 0) rotate(0deg); }            33% { transform: translate(15px, -25px) rotate(3deg); }            66% { transform: translate(-10px, 15px) rotate(-3deg); }        }
-        header { margin: 30px 0; text-align: center; z-index: 1; }
-        .container {            width: 90%;            max-width: 800px;            background: rgba(30, 41, 59, 0.95);            backdrop-filter: blur(15px);            padding: 40px;            border-radius: 24px;            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);            z-index: 10;            text-align: center;            border: 1px solid rgba(255,255,255,0.1);        }
-        input[type="text"] {            padding: 15px;            width: 80%;            border-radius: 8px;            border: 1px solid var(--primary);            background: rgba(255,255,255,0.1);            color: white;            font-size: 1.1rem;            margin-bottom: 20px;            outline: none;        }
-        .grid {            display: grid;            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));            gap: 15px;            margin-top: 20px;        }
-        .card-btn {            background: rgba(99, 102, 241, 0.1);            border: 1px solid var(--primary);            color: white;            padding: 18px;            border-radius: 12px;            cursor: pointer;            transition: all 0.3s;        }
-        .card-btn:hover { background: var(--primary); transform: scale(1.05); }
-        .hidden { display: none; }                #timer {            font-size: 4rem;            font-weight: 800;            color: var(--accent);            margin: 10px 0;        }
-        .mic-wave {            width: 70px;            height: 70px;            background: var(--accent);            border-radius: 50%;            margin: 15px auto;            display: none;            align-items: center;            justify-content: center;            animation: pulse 1.5s infinite;        }
-        @keyframes pulse {            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }            70% { box-shadow: 0 0 0 20px rgba(244, 63, 94, 0); }            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }        }
-        .btn-main {            background: #10b981;            color: white;            border: none;            padding: 15px 35px;            border-radius: 10px;            font-size: 1.2rem;            font-weight: bold;            cursor: pointer;            margin: 10px;        }
-        .btn-start { background: var(--primary); }
-        .warning-box {
-            background: rgba(244, 63, 94, 0.2);
-            border: 1px solid var(--accent);
-            padding: 20px;
-            border-radius: 12px;
-            margin: 20px 0;
-            color: #fda4af;
-            font-weight: bold;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI-Scored Speaking Exam · Intermediate Level</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --accent: #f43f5e;
+            --bg-dark: #0f172a;
+            --surface: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --muted: #94a3b8;
         }
-    </style></head><body>
-    <div class="clue" style="top: 15%; left: 5%;">"To be honest..."</div>    <div class="clue" style="top: 10%; right: 10%;">"From my perspective"</div>    <div class="clue" style="bottom: 20%; left: 10%;">"In addition to that"</div>    <div class="clue" style="bottom: 10%; right: 5%;">"Essentially..."</div>    <div class="clue" style="top: 40%; left: 2%;">"Significant"</div>    <div class="clue" style="top: 60%; right: 3%;">"Pros and Cons"</div>
-    <header>        <h1>Intermediate Speaking Exam</h1>    </header>
-    <div class="container" id="name-screen">        <h2>Welcome</h2>        <p>Please enter your full name to start the exam:</p>        <input type="text" id="user-name" placeholder="Full Name" autocomplete="off">        <br>        <button class="btn-main" onclick="showMenu()">Continue to Cards</button>    </div>
-    <div class="container hidden" id="menu-screen">        <h2>Select Your Card</h2>        <div class="grid" id="card-grid"></div>    </div>
-    <div class="container hidden" id="exam-screen">        <h2 id="card-display-title">Card</h2>        <h3 id="part-indicator" style="color: #94a3b8;">Part 1</h3>                <div id="question-box">            <p id="question-text" style="font-size: 1.6rem; margin-bottom: 30px; line-height: 1.4;">Waiting...</p>            <div id="timer-ui" class="hidden">                <div class="mic-wave" id="mic-animation">🎙️</div>                <div id="timer">30</div>            </div>                        <button id="start-q-btn" class="btn-main btn-start" onclick="startQuestionTimer()">Start Recording</button>            <button id="next-btn" class="btn-main hidden" onclick="prepareNextQuestion()">Next Question</button>        </div>    </div>
-    <div class="container hidden" id="result-screen">        <h2 id="final-status">Uploading...</h2>
-        <div class="warning-box" id="warning-area">
-            ⚠️ WARNING: DO NOT CLOSE THIS PAGE YET.<br>
-            Your audio is being sent to the teacher. This may take a moment.
-        </div>
-        <p id="done-message">Processing your results.</p>
-        <br>
-        <button onclick="location.reload()" style="background:none; border:none; color:gray; cursor:pointer; text-decoration: underline;">Take another test</button>    </div>
-    <script>
-        const cards = {            'A': { topic: 'Happiness & Patience', questions: ["Are you a happy person?", "When do you feel unhappy?", "What makes you happy?", "Are you introvert or extravert?", "Are kids patient nowadays?", "Should parents buy their kids whatever they want?", "Do parents need to teach their children to be patient?", "How do you manage to resist your temptation?"] },            'B': { topic: 'Business', questions: ["Are you interested in doing business?", "Is it easy to set up a business in Uzbekistan?", "Do you have any business people in your family?", "What successful companies do you know?", "If you wanted to set up a business, what would you start?", "What are the challenges of starting a business?", "How can you advertise your products or service?", "If you needed some financial support, how would you attract some investors?"] },            'C': { topic: 'Competition', questions: ["Do you like competitions?", "Have you ever taken part in a competition?", "Which is more important: competition or cooperation?", "Do you like competitive sports?", "What competitive sports do you know?", "Should children do competitive sports at school?", "What are the advantages of competitive sports?", "What are the disadvantages of competitive sports?"] },            'D': { topic: 'Jobs & Tech', questions: ["What do you do in your free time?", "Have you ever participated in any sport competitions?", "Do you like travelling across your country?", "Do you prefer to spend time indoors or outdoors?", "Describe your dream job.", "What job will be popular in the future?", "Explain a profession that is getting popular in your country now.", "How will technology help people do business more successfully?"] },            'E': { topic: 'Crime & Safety', questions: ["Is it safe to live in your city?", "What types of crimes do you know?", "Is the nightlife dangerous in your city?", "Have you ever witnessed any type of crime?", "What would you do to decrease crime if you were a police officer?", "Why do you think crime rates are higher in cities?", "What is cybercrime?", "Would you help a person if they were being attacked?"] },            'F': { topic: 'Films & Games', questions: ["Do you watch films?", "Do you prefer watching movies at home or in the cinema?", "What is your favorite film? Why?", "Who is your favorite actor or actress?", "Do you play video games?", "What kind of video games do you like playing?", "Do you think video games can be educational?", "Do you like playing video games alone or with friends?"] },            'G': { topic: 'Technology', questions: ["How do you use technology every day?", "Does technology make life easier or harder?", "What is your favorite gadget or device?", "How do you use technology to talk to friends?", "Do people depend too much on technology?", "What are the most important inventions?", "What are some bad things about modern technology?", "How do you think technology will change in the future?"] },            'H': { topic: 'Weather & Nature', questions: ["What is your favorite type of weather?", "What is your favorite season of the year?", "How does the weather affect your mood?", "Do you think your country has good weather?", "How do you feel about climate change?", "Have you ever experienced extreme weather?", "What kind of natural landscapes do you like most?", "How can people help protect the environment?"] },            'I': { topic: 'Food & Challenges', questions: ["What is your favorite traditional dish?", "How does food bring people together?", "Who usually cooks dinner in your culture?", "Do you enjoy trying food from different countries?", "What is a challenge you have recently faced?", "How do you usually overcome challenges?", "Are challenges important for growth?", "Can facing challenges make you stronger?"] },            'J': { topic: 'Media & Security', questions: ["What is your favorite film genre?", "Do you prefer watching movies at home or at the cinema?", "How has Netflix changed the way you watch films?", "What are some classic films everyone should watch?", "How do you use technology in your daily life?", "What are the advantages of using smart devices?", "Can you imagine your life without technology?", "How do you stay safe online?"] }        };
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)), 
+                        url('https://images.unsplash.com/photo-1434031211128-095490e7e7bb?auto=format&fit=crop&q=80&w=2070');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding-bottom: 40px;
+        }
+        .clue {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            pointer-events: none;
+            animation: float 12s infinite ease-in-out;
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 0;
+            white-space: nowrap;
+            backdrop-filter: blur(5px);
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(15px, -25px) rotate(3deg); }
+            66% { transform: translate(-10px, 15px) rotate(-3deg); }
+        }
+        @media (max-width: 700px) {
+            .clue { display: none; }
+        }
+        header {
+            margin: 30px 0 20px;
+            text-align: center;
+            z-index: 1;
+        }
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 30px 25px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        input[type="text"] {
+            padding: 14px 18px;
+            width: 80%;
+            border-radius: 12px;
+            border: 1px solid var(--primary);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+            font-family: inherit;
+        }
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(244,63,94,0.2);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .card-btn {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid var(--primary);
+            color: white;
+            padding: 16px 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .card-btn small {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 5px;
+            font-weight: normal;
+        }
+        .card-btn:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(99,102,241,0.4);
+        }
+        .hidden {
+            display: none;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 16px;
+        }
+        .transcript-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: left;
+            border-left: 3px solid var(--primary);
+            min-height: 80px;
+            font-style: italic;
+            color: var(--muted);
+        }
+        .transcript-box.active {
+            border-left-color: var(--success);
+            color: white;
+        }
+        .timer-display {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .timer-display.urgent {
+            color: var(--warning);
+            animation: pulse-text 0.8s infinite;
+        }
+        @keyframes pulse-text {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .mic-wave {
+            width: 70px;
+            height: 70px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin: 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 1.5s infinite;
+            font-size: 2rem;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.2s;
+        }
+        .btn-main:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+        .btn-accent {
+            background: var(--accent);
+        }
+        .btn-success {
+            background: var(--success);
+        }
+        .score-hero {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .score-total {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--success);
+        }
+        .score-max {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+        .summary-bars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .summary-item {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .summary-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .summary-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .q-item {
+            background: rgba(0,0,0,0.25);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .q-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+        .q-scores {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .score-pill {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .pill-task { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+        .pill-grammar { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+        .pill-lexical { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+        .q-feedback {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .q-transcript {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--muted);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .part-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            background: rgba(99,102,241,0.2);
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .retry-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            margin-top: 20px;
+            text-decoration: underline;
+            font-size: 0.8rem;
+        }
+        .retry-btn:hover {
+            color: white;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px 18px; }
+            .question-text { font-size: 1.2rem; }
+            .timer-display { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="clue" style="top: 12%; left: 3%;">"To be honest..."</div>
+    <div class="clue" style="top: 8%; right: 8%;">"From my perspective"</div>
+    <div class="clue" style="bottom: 18%; left: 5%;">"In addition to that"</div>
+    <div class="clue" style="bottom: 12%; right: 4%;">"Essentially..."</div>
+    <div class="clue" style="top: 45%; left: 2%;">"For instance"</div>
+    <div class="clue" style="top: 70%; right: 3%;">"Furthermore"</div>
+
+    <header>
+        <h1>🎤 AI-Scored Speaking Exam</h1>
+        <p>Intermediate Level · Task / Grammar / Lexical Resource</p>
+    </header>
+
+    <!-- NAME SCREEN -->
+    <div class="container" id="name-screen">
+        <h2>Welcome</h2>
+        <p>Enter your name to begin the AI-scored speaking exam</p>
+        <input type="text" id="user-name" placeholder="Full Name" autocomplete="off">
+        <button class="btn-main" onclick="showMenu()">Continue →</button>
+    </div>
+
+    <!-- CARD SELECTION -->
+    <div class="container hidden" id="menu-screen">
+        <h2>Select Your Card</h2>
+        <div class="grid" id="card-grid"></div>
+    </div>
+
+    <!-- EXAM SCREEN -->
+    <div class="container hidden" id="exam-screen">
+        <div class="part-badge" id="part-badge">Part 1</div>
+        <h2 id="card-title">Card A</h2>
+        <div class="question-text" id="question-text">Loading...</div>
         
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymSyhzgnVgeV7x33yrTLNsfLJywDTY8G5Wv9IGWGAwcjxDZzymszYi3BacTIvCrjI/exec";
+        <div class="transcript-box" id="transcript-box">
+            <span id="transcript-placeholder">Your words will appear here as you speak...</span>
+            <span id="transcript-live"></span>
+        </div>
+        
+        <div id="timer-ui" class="hidden">
+            <div class="mic-wave">🎙️</div>
+            <div class="timer-display" id="timer">30</div>
+            <p style="font-size: 0.75rem; color: var(--muted);">Speaking now...</p>
+        </div>
+        
+        <div id="recording-controls">
+            <button id="start-btn" class="btn-main" onclick="startRecording()">🎙 Start Speaking</button>
+            <button id="next-btn" class="btn-main btn-success hidden" onclick="nextQuestion()">Next Question →</button>
+        </div>
+        <p style="font-size: 0.7rem; color: var(--muted); margin-top: 15px;">You have 30 seconds per question. Speak clearly into your microphone.</p>
+    </div>
 
-        let userName = "";        let currentCardID = "";        let currentCard = null;        let currentIdx = 0;        let timerVal = 30;        let timerInterval;        let mediaRecorder;        let audioChunks = [];
+    <!-- LOADING SCREEN -->
+    <div class="container hidden" id="loading-screen">
+        <div class="loading-spinner"></div>
+        <h3>AI is evaluating your answers...</h3>
+        <p id="loading-status" style="color: var(--muted); margin-top: 10px;">Connecting to AI scorer</p>
+    </div>
 
-        function showMenu() {            userName = document.getElementById('user-name').value.trim();            if (!userName) { alert("Please enter your name."); return; }
+    <!-- RESULTS SCREEN -->
+    <div class="container hidden" id="result-screen">
+        <div class="score-hero">
+            <div class="score-circle">
+                <div class="score-total" id="total-score">0</div>
+                <div class="score-max">/ 25</div>
+            </div>
+            <h3 id="result-name">Student Name</h3>
+            <p id="result-card" style="color: var(--muted); font-size: 0.8rem;">Card A</p>
+        </div>
+        
+        <div class="summary-bars">
+            <div class="summary-item">
+                <div class="summary-score" id="avg-task" style="color: #a5b4fc;">0/10</div>
+                <div class="summary-label">Task Response</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-score" id="avg-grammar" style="color: #6ee7b7;">0/10</div>
+                <div class="summary-label">Grammar</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-score" id="avg-lexical" style="color: #fcd34d;">0/5</div>
+                <div class="summary-label">Lexical Resource</div>
+            </div>
+        </div>
+        
+        <h4 style="text-align: left; margin: 15px 0 10px; font-size: 0.8rem;">📋 Detailed Breakdown</h4>
+        <div id="q-results-list"></div>
+        
+        <button class="retry-btn" onclick="location.reload()">⟳ Take Another Test</button>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const API_URL = "https://script.google.com/macros/s/AKfycbwSi5aYrD-1EDzbOSArzOZIRszT4A67Z7J5j75gnQ8PiDBuHTmxrPrWSRuUuqjaoEiR/exec";
+        
+        // ==================== CARD DATA ====================
+        const cards = {
+            'A': { topic: 'Happiness & Patience', questions: [
+                "Are you a happy person?",
+                "When do you feel unhappy?",
+                "What makes you happy?",
+                "Are you introvert or extravert?",
+                "Are kids patient nowadays?",
+                "Should parents buy their kids whatever they want?",
+                "Do parents need to teach their children to be patient?",
+                "How do you manage to resist your temptation?"
+            ]},
+            'B': { topic: 'Business', questions: [
+                "Are you interested in doing business?",
+                "Is it easy to set up a business in Uzbekistan?",
+                "Do you have any business people in your family?",
+                "What successful companies do you know?",
+                "If you wanted to set up a business, what would you start?",
+                "What are the challenges of starting a business?",
+                "How can you advertise your products or service?",
+                "If you needed some financial support, how would you attract some investors?"
+            ]},
+            'C': { topic: 'Competition', questions: [
+                "Do you like competitions?",
+                "Have you ever taken part in a competition?",
+                "Which is more important: competition or cooperation?",
+                "Do you like competitive sports?",
+                "What competitive sports do you know?",
+                "Should children do competitive sports at school?",
+                "What are the advantages of competitive sports?",
+                "What are the disadvantages of competitive sports?"
+            ]},
+            'D': { topic: 'Jobs & Tech', questions: [
+                "What do you do in your free time?",
+                "Have you ever participated in any sport competitions?",
+                "Do you like travelling across your country?",
+                "Do you prefer to spend time indoors or outdoors?",
+                "Describe your dream job.",
+                "What job will be popular in the future?",
+                "Explain a profession that is getting popular in your country now.",
+                "How will technology help people do business more successfully?"
+            ]},
+            'E': { topic: 'Crime & Safety', questions: [
+                "Is it safe to live in your city?",
+                "What types of crimes do you know?",
+                "Is the nightlife dangerous in your city?",
+                "Have you ever witnessed any type of crime?",
+                "What would you do to decrease crime if you were a police officer?",
+                "Why do you think crime rates are higher in cities?",
+                "What is cybercrime?",
+                "Would you help a person if they were being attacked?"
+            ]},
+            'F': { topic: 'Films & Games', questions: [
+                "Do you watch films?",
+                "Do you prefer watching movies at home or in the cinema?",
+                "What is your favorite film? Why?",
+                "Who is your favorite actor or actress?",
+                "Do you play video games?",
+                "What kind of video games do you like playing?",
+                "Do you think video games can be educational?",
+                "Do you like playing video games alone or with friends?"
+            ]},
+            'G': { topic: 'Technology', questions: [
+                "How do you use technology every day?",
+                "Does technology make life easier or harder?",
+                "What is your favorite gadget or device?",
+                "How do you use technology to talk to friends?",
+                "Do people depend too much on technology?",
+                "What are the most important inventions?",
+                "What are some bad things about modern technology?",
+                "How do you think technology will change in the future?"
+            ]},
+            'H': { topic: 'Weather & Nature', questions: [
+                "What is your favorite type of weather?",
+                "What is your favorite season of the year?",
+                "How does the weather affect your mood?",
+                "Do you think your country has good weather?",
+                "How do you feel about climate change?",
+                "Have you ever experienced extreme weather?",
+                "What kind of natural landscapes do you like most?",
+                "How can people help protect the environment?"
+            ]},
+            'I': { topic: 'Food & Challenges', questions: [
+                "What is your favorite traditional dish?",
+                "How does food bring people together?",
+                "Who usually cooks dinner in your culture?",
+                "Do you enjoy trying food from different countries?",
+                "What is a challenge you have recently faced?",
+                "How do you usually overcome challenges?",
+                "Are challenges important for growth?",
+                "Can facing challenges make you stronger?"
+            ]},
+            'J': { topic: 'Media & Security', questions: [
+                "What is your favorite film genre?",
+                "Do you prefer watching movies at home or at the cinema?",
+                "How has Netflix changed the way you watch films?",
+                "What are some classic films everyone should watch?",
+                "How do you use technology in your daily life?",
+                "What are the advantages of using smart devices?",
+                "Can you imagine your life without technology?",
+                "How do you stay safe online?"
+            ]}
+        };
+
+        // ==================== STATE ====================
+        let userName = "";
+        let currentCardID = "";
+        let currentCard = null;
+        let currentIdx = 0;
+        let answers = [];
+        let transcript = "";
+        let finalTranscript = "";
+        let timerVal = 30;
+        let timerInterval = null;
+        let recognition = null;
+        let isRecording = false;
+
+        // ==================== UI FUNCTIONS ====================
+        function showMenu() {
+            userName = document.getElementById('user-name').value.trim();
+            if (!userName) {
+                alert("Please enter your name.");
+                return;
+            }
             document.getElementById('name-screen').classList.add('hidden');
             document.getElementById('menu-screen').classList.remove('hidden');
+            
             const grid = document.getElementById('card-grid');
             grid.innerHTML = "";
             Object.keys(cards).forEach(key => {
@@ -57,61 +575,274 @@
                 grid.appendChild(btn);
             });
         }
-        async function startExam(key) {            currentCardID = key;            currentCard = cards[key];            currentIdx = 0;
-            try {                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
-                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-                mediaRecorder.onstop = autoUpload;
-                mediaRecorder.start();
-                document.getElementById('menu-screen').classList.add('hidden');
-                document.getElementById('exam-screen').classList.remove('hidden');
-                document.getElementById('card-display-title').innerText = `Card ${key}: ${currentCard.topic}`;
-                prepareQuestion();
-            } catch (err) { alert("Microphone access denied."); }
-        }
-        function prepareQuestion() {            if (currentIdx >= currentCard.questions.length) { finishExam(); return; }
-            document.getElementById('part-indicator').innerText = currentIdx < 4 ? "Part 1" : "Part 2";
-            document.getElementById('question-text').innerText = currentCard.questions[currentIdx];
-            document.getElementById('timer-ui').classList.add('hidden');
-            document.getElementById('mic-animation').style.display = 'none';
-            document.getElementById('start-q-btn').classList.remove('hidden');
-            document.getElementById('next-btn').classList.add('hidden');
-        }
-        function startQuestionTimer() {            document.getElementById('start-q-btn').classList.add('hidden');
-            document.getElementById('timer-ui').classList.remove('hidden');
-            document.getElementById('mic-animation').style.display = 'flex';
-            document.getElementById('next-btn').classList.remove('hidden');
-            timerVal = 30;
-            document.getElementById('timer').innerText = timerVal;
-            timerInterval = setInterval(() => {
-                timerVal--;
-                document.getElementById('timer').innerText = timerVal;
-                if (timerVal <= 0) prepareNextQuestion();
-            }, 1000);
-        }
-        function prepareNextQuestion() { clearInterval(timerInterval); currentIdx++; prepareQuestion(); }
-        function finishExam() { mediaRecorder.stop(); document.getElementById('exam-screen').classList.add('hidden'); document.getElementById('result-screen').classList.remove('hidden'); }
 
-        async function autoUpload() {
-            const blob = new Blob(audioChunks, { type: 'audio/webm' });
-            const reader = new FileReader();
-            reader.readAsDataURL(blob);
-            reader.onloadend = async () => {
-                const base64 = reader.result.split(',')[1];
-                try {
-                    await fetch(SCRIPT_URL, {
-                        method: "POST",
-                        mode: "no-cors",
-                        body: JSON.stringify({ audio: base64, name: userName + " (Card " + currentCardID + ")" })
-                    });
-                    document.getElementById('final-status').innerText = "Exam Sent Successfully!";
-                    document.getElementById('done-message').innerText = `Well done, ${userName}! Your test has been received.`;
-                    document.getElementById('warning-area').style.display = "none";
-                } catch (e) {
-                    document.getElementById('final-status').innerText = "Upload Failed";
-                    document.getElementById('done-message').innerText = "There was an error sending your exam. Please try again.";
-                    document.getElementById('warning-area').innerText = "❌ ERROR: Submission failed. Check your internet connection.";
+        function startExam(key) {
+            currentCardID = key;
+            currentCard = cards[key];
+            currentIdx = 0;
+            answers = [];
+            
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('exam-screen').classList.remove('hidden');
+            document.getElementById('card-title').innerHTML = `Card ${key}: ${currentCard.topic}`;
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentIdx >= currentCard.questions.length) {
+                finishExam();
+                return;
+            }
+            
+            const part = currentIdx < 4 ? "Part 1" : "Part 2";
+            document.getElementById('part-badge').textContent = part;
+            document.getElementById('question-text').textContent = currentCard.questions[currentIdx];
+            
+            transcript = "";
+            finalTranscript = "";
+            document.getElementById('transcript-live').textContent = "";
+            document.getElementById('transcript-placeholder').style.display = "inline";
+            document.getElementById('transcript-box').classList.remove('active');
+            
+            document.getElementById('timer-ui').classList.add('hidden');
+            document.getElementById('start-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            if (recognition) {
+                try { recognition.abort(); } catch(e) {}
+                recognition = null;
+            }
+            isRecording = false;
+        }
+
+        function startRecording() {
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                alert("Speech recognition is not supported in this browser. Please use Chrome, Edge, or Safari.");
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = true;
+            recognition.continuous = true;
+            recognition.maxAlternatives = 1;
+            
+            recognition.onstart = () => {
+                isRecording = true;
+                document.getElementById('start-btn').classList.add('hidden');
+                document.getElementById('timer-ui').classList.remove('hidden');
+                document.getElementById('transcript-placeholder').style.display = "none";
+                timerVal = 30;
+                document.getElementById('timer').textContent = timerVal;
+                document.getElementById('timer').className = 'timer-display';
+                
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    timerVal--;
+                    document.getElementById('timer').textContent = timerVal;
+                    if (timerVal <= 10) {
+                        document.getElementById('timer').classList.add('urgent');
+                    }
+                    if (timerVal <= 0) {
+                        stopRecordingAndNext();
+                    }
+                }, 1000);
+            };
+            
+            recognition.onresult = (event) => {
+                let interim = "";
+                let final = "";
+                for (let i = 0; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        final += event.results[i][0].transcript + " ";
+                    } else {
+                        interim += event.results[i][0].transcript;
+                    }
+                }
+                finalTranscript += final;
+                transcript = finalTranscript + interim;
+                document.getElementById('transcript-live').textContent = transcript;
+                document.getElementById('transcript-box').classList.add('active');
+            };
+            
+            recognition.onerror = (event) => {
+                console.error("Recognition error:", event.error);
+                if (event.error !== 'aborted' && event.error !== 'no-speech') {
+                    alert("Microphone error. Please check your microphone permissions.");
+                }
+                if (event.error === 'no-speech') {
+                    // No speech detected, allow retry
+                    document.getElementById('start-btn').classList.remove('hidden');
+                    document.getElementById('timer-ui').classList.add('hidden');
+                    if (timerInterval) clearInterval(timerInterval);
+                    if (recognition) recognition = null;
+                    isRecording = false;
+                } else if (event.error !== 'aborted') {
+                    stopRecordingAndNext(true);
                 }
             };
+            
+            recognition.onend = () => {
+                if (isRecording && timerVal > 0) {
+                    try { recognition.start(); } catch(e) {}
+                }
+            };
+            
+            try { recognition.start(); } catch(e) { console.error(e); }
         }
-    </script></body></html>
+
+        function stopRecordingAndNext(skipSave = false) {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            
+            if (recognition) {
+                try { recognition.abort(); } catch(e) {}
+                recognition = null;
+            }
+            isRecording = false;
+            
+            if (!skipSave) {
+                const recordedAnswer = transcript.trim() || "[No response detected]";
+                answers.push({
+                    question: currentCard.questions[currentIdx],
+                    transcript: recordedAnswer
+                });
+            }
+            
+            document.getElementById('timer-ui').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (timerInterval) clearInterval(timerInterval);
+            currentIdx++;
+            loadQuestion();
+        }
+
+        async function finishExam() {
+            document.getElementById('exam-screen').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+            
+            try {
+                const scoredResults = await scoreAllAnswers();
+                showResults(scoredResults);
+            } catch (error) {
+                console.error("Scoring error:", error);
+                document.getElementById('loading-status').textContent = "Error: " + error.message;
+                setTimeout(() => {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    document.getElementById('menu-screen').classList.remove('hidden');
+                }, 2000);
+            }
+        }
+
+        async function scoreAllAnswers() {
+            const results = [];
+            for (let i = 0; i < answers.length; i++) {
+                document.getElementById('loading-status').textContent = `Scoring question ${i+1} of ${answers.length}...`;
+                const result = await scoreSingleAnswer(answers[i]);
+                results.push(result);
+            }
+            return results;
+        }
+
+        async function scoreSingleAnswer(answer) {
+            const prompt = `You are an English language examiner scoring an intermediate speaking exam. Be GENEROUS with scoring.
+
+QUESTION: "${answer.question}"
+STUDENT ANSWER: "${answer.transcript}"
+
+SCORING RUBRIC (BE GENEROUS - reward effort):
+1. TASK RESPONSE (max 10): Did the student attempt to answer the question?
+   - 10 = answered directly and completely
+   - 7-9 = partially answered but relevant
+   - 5-6 = some relevance but incomplete
+   - Minimum 5 if any attempt was made
+2. GRAMMAR (max 10): Start at 10, subtract only 1 per major error. Minimum 6 if answer is understandable.
+3. LEXICAL RESOURCE (max 5): Start at 5, subtract only for significant errors. Minimum 3 if vocabulary is used.
+
+If the student said something (not empty), give at least: task 6, grammar 7, lexical 3.
+
+Respond ONLY with valid JSON:
+{"task":8,"grammar":9,"lexical":4,"feedback":"One short encouraging sentence."}`;
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({ prompt: prompt })
+            });
+
+            if (!response.ok) throw new Error(`Server error: ${response.status}`);
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+
+            let text = data.choices[0].message.content.trim();
+            text = text.replace(/```json|```/g, '').trim();
+            const parsed = JSON.parse(text);
+            
+            return {
+                question: answer.question,
+                transcript: answer.transcript,
+                task: Math.min(10, Math.max(5, Number(parsed.task) || 7)),
+                grammar: Math.min(10, Math.max(6, Number(parsed.grammar) || 8)),
+                lexical: Math.min(5, Math.max(3, Number(parsed.lexical) || 4)),
+                feedback: parsed.feedback || "Good effort! Keep practicing."
+            };
+        }
+
+        function showResults(results) {
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const totalTask = results.reduce((sum, r) => sum + r.task, 0);
+            const totalGrammar = results.reduce((sum, r) => sum + r.grammar, 0);
+            const totalLexical = results.reduce((sum, r) => sum + r.lexical, 0);
+            const n = results.length;
+            
+            const avgTask = (totalTask / n).toFixed(1);
+            const avgGrammar = (totalGrammar / n).toFixed(1);
+            const avgLexical = (totalLexical / n).toFixed(1);
+            const avgTotal = ((totalTask + totalGrammar + totalLexical) / n).toFixed(1);
+            
+            document.getElementById('total-score').textContent = avgTotal;
+            document.getElementById('result-name').textContent = userName;
+            document.getElementById('result-card').textContent = `Card ${currentCardID}: ${currentCard.topic}`;
+            document.getElementById('avg-task').textContent = `${avgTask}/10`;
+            document.getElementById('avg-grammar').textContent = `${avgGrammar}/10`;
+            document.getElementById('avg-lexical').textContent = `${avgLexical}/5`;
+            
+            const listContainer = document.getElementById('q-results-list');
+            listContainer.innerHTML = "";
+            
+            results.forEach((r, idx) => {
+                const total = r.task + r.grammar + r.lexical;
+                const color = total >= 20 ? '#10b981' : total >= 14 ? '#f59e0b' : '#f43f5e';
+                
+                const div = document.createElement('div');
+                div.className = 'q-item';
+                div.innerHTML = `
+                    <div class="q-header">
+                        <div class="q-text">Q${idx+1}. ${r.question.substring(0, 80)}${r.question.length > 80 ? '…' : ''}</div>
+                        <div class="q-scores">
+                            <span class="score-pill pill-task">Task ${r.task}</span>
+                            <span class="score-pill pill-grammar">Grammar ${r.grammar}</span>
+                            <span class="score-pill pill-lexical">Lexical ${r.lexical}</span>
+                        </div>
+                    </div>
+                    <div class="q-feedback">💬 ${r.feedback || "Good attempt! Keep practicing."}</div>
+                    <div class="q-transcript">"${r.transcript.substring(0, 120)}${r.transcript.length > 120 ? '…' : ''}"</div>
+                `;
+                listContainer.appendChild(div);
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        document.getElementById('user-name').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') showMenu();
+        });
+    </script>
+</body>
+</html>
